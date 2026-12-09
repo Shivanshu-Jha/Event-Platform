@@ -74,10 +74,14 @@ export async function verifyAuthToken(token: string): Promise<JWTPayloadData | n
 }
 
 export async function getSessionOrganization(): Promise<JWTPayloadData | null> {
-    const cookieStore = await cookies();
-    const token = cookieStore.get(AUTH_COOKIE_NAME)?.value;
-    if (!token) return null;
-    return verifyAuthToken(token);
+    try {
+        const cookieStore = await cookies();
+        const token = cookieStore.get(AUTH_COOKIE_NAME)?.value;
+        if (!token) return null;
+        return verifyAuthToken(token);
+    } catch {
+        return null;
+    }
 }
 
 export function attachAuthCookie(res: NextResponse, token: string): NextResponse {
