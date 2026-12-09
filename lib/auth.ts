@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
+import { cacheLife, io } from "next/cache";
 import { NextResponse } from "next/server";
-import { SignJWT, jwtVerify } from "jose";
+import { SignJWT, compactVerify } from "jose";
 import { JWTPayloadData } from "@/types";
 
 export const AUTH_COOKIE_NAME = "event_org_token";
@@ -21,18 +22,49 @@ export async function signAuthToken(payload: JWTPayloadData): Promise<string> {
         .sign(getJwtSecret());
 }
 
+async function getVerifiedTokenPayload(token: string): Promise<string | null> {
+    "use cache";
+    cacheLife("max");
+
+    try {
+        const { payload } = await compactVerify(token, getJwtSecret(), {
+            algorithms: ["HS256"],
+        });
+        return new TextDecoder().decode(payload);
+    } catch {
+        return null;
+    }
+}
+
 export async function verifyAuthToken(token: string): Promise<JWTPayloadData | null> {
     try {
-        const { payload } = await jwtVerify(token, getJwtSecret());
+        const payload: unknown = JSON.parse((await getVerifiedTokenPayload(token)) ?? "null");
+        if (typeof payload !== "object" || payload === null || Array.isArray(payload)) {
+            return null;
+        }
+
+        const claims = payload as Record<string, unknown>;
+        await io();
+        const now = Math.floor(Date.now() / 1000);
         if (
-            typeof payload.organizationId === "string" &&
-            typeof payload.email === "string" &&
-            typeof payload.name === "string"
+            typeof claims.exp !== "number" ||
+            !Number.isFinite(claims.exp) ||
+            now >= claims.exp ||
+            (claims.nbf !== undefined &&
+                (typeof claims.nbf !== "number" || !Number.isFinite(claims.nbf) || now < claims.nbf))
+        ) {
+            return null;
+        }
+
+        if (
+            typeof claims.organizationId === "string" &&
+            typeof claims.email === "string" &&
+            typeof claims.name === "string"
         ) {
             return {
-                organizationId: payload.organizationId,
-                email: payload.email,
-                name: payload.name,
+                organizationId: claims.organizationId,
+                email: claims.email,
+                name: claims.name,
             };
         }
         return null;

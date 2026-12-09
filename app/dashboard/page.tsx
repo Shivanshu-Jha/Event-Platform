@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { connectDB } from "@/lib/db";
 import Event from "@/models/Events";
@@ -11,7 +12,74 @@ import RecentRegistrations, {
     RecentRegistrationItem,
 } from "@/components/dashboard/RecentRegistrations";
 
-export default async function DashboardPage() {
+export const dynamic = "force-dynamic";
+
+function DashboardFallback() {
+    return (
+        <div className="min-h-screen bg-black text-white flex flex-col">
+            <Navbar session={null} />
+
+            <main
+                aria-busy="true"
+                aria-label="Loading dashboard"
+                className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-10 space-y-8"
+            >
+                <section className="space-y-6">
+                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                        <div className="space-y-2">
+                            <p className="text-xs font-semibold uppercase tracking-widest text-[#009db0]">
+                                Organization Workspace
+                            </p>
+                            <div className="h-8 w-48 rounded bg-zinc-800 animate-pulse" />
+                        </div>
+                        <div className="h-10 w-44 rounded-full bg-zinc-800 animate-pulse" />
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div className="h-28 rounded-2xl border border-zinc-800 bg-zinc-950 animate-pulse" />
+                        <div className="h-28 rounded-2xl border border-zinc-800 bg-zinc-950 animate-pulse" />
+                        <div className="h-28 rounded-2xl border border-zinc-800 bg-zinc-950 animate-pulse" />
+                    </div>
+                </section>
+
+                <section className="rounded-2xl border border-zinc-800 bg-zinc-950 p-6 space-y-5">
+                    <div className="space-y-2">
+                        <div className="h-3 w-36 rounded bg-zinc-800 animate-pulse" />
+                        <div className="h-6 w-40 rounded bg-zinc-800 animate-pulse" />
+                    </div>
+                    <div className="h-16 rounded-xl bg-black animate-pulse" />
+                </section>
+
+                <section className="rounded-2xl border border-zinc-800 bg-zinc-950 p-6 space-y-5">
+                    <div className="space-y-2">
+                        <div className="h-3 w-24 rounded bg-zinc-800 animate-pulse" />
+                        <div className="h-6 w-32 rounded bg-zinc-800 animate-pulse" />
+                    </div>
+                    <div className="h-16 rounded-xl bg-black animate-pulse" />
+                </section>
+
+                <section className="rounded-2xl border border-zinc-800 bg-zinc-950 p-6 space-y-5">
+                    <div className="space-y-2">
+                        <div className="h-3 w-24 rounded bg-zinc-800 animate-pulse" />
+                        <div className="h-6 w-48 rounded bg-zinc-800 animate-pulse" />
+                    </div>
+                    <div className="h-32 rounded-xl bg-black animate-pulse" />
+                </section>
+            </main>
+
+            <Footer />
+        </div>
+    );
+}
+
+export default function DashboardPage() {
+    return (
+        <Suspense fallback={<DashboardFallback />}>
+            <DashboardContent />
+        </Suspense>
+    );
+}
+
+async function DashboardContent() {
     const session = await getSessionOrganization();
     if (!session) {
         redirect("/login");

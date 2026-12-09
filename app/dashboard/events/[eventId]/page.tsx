@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { redirect, notFound } from "next/navigation";
 import mongoose from "mongoose";
 import { connectDB } from "@/lib/db";
@@ -20,7 +21,7 @@ function toDatetimeLocal(val?: Date | string): string {
         .slice(0, 16);
 }
 
-export default async function EventManagePage({ params }: PageProps) {
+async function EventManageContent({ params }: PageProps) {
     const session = await getSessionOrganization();
     if (!session) {
         redirect("/login");
@@ -103,5 +104,19 @@ export default async function EventManagePage({ params }: PageProps) {
             </main>
             <Footer />
         </div>
+    );
+}
+
+export default function EventManagePage({ params }: PageProps) {
+    return (
+        <Suspense
+            fallback={
+                <div className="min-h-screen bg-black text-white flex items-center justify-center text-sm text-zinc-400">
+                    Loading event workspace...
+                </div>
+            }
+        >
+            <EventManageContent params={params} />
+        </Suspense>
     );
 }

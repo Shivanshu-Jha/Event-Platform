@@ -100,6 +100,25 @@ export const updateEventConfigSchema = z.object({
     ticketCategories: z.array(ticketCategorySchema).optional(),
 });
 
+export const createEventSchema = z.object({
+    title: z.string().trim().min(3, "Event name must be at least 3 characters"),
+    description: z.string().trim().min(10, "Description must be at least 10 characters"),
+    category: z.string().trim().min(2, "Category is required"),
+    date: z.string().min(1, "Event date is required"),
+    startTime: z.string().min(1, "Start time is required"),
+    endTime: z.string().min(1, "End time is required"),
+    mode: z.enum(["online", "offline", "hybrid"]),
+    venueOrLink: z.string().trim().min(2, "Venue address or meeting link is required"),
+    organizerName: z.string().trim().min(2, "Organizer name is required"),
+    contactEmail: z.string().trim().email("Valid contact email is required"),
+    contactPhone: z.string().trim().optional().or(z.literal("")),
+    bannerUrl: z.string().trim().url("Banner must be a valid URL").optional().or(z.literal("")),
+    logoUrl: z.string().trim().url("Logo must be a valid URL").optional().or(z.literal("")),
+    maxCapacity: z.coerce.number().int().min(1, "Capacity must be at least 1"),
+});
+
+export type CreateEventInput = z.infer<typeof createEventSchema>;
+
 export const loginSchema = z.object({
     email: z.string().trim().email("Please enter a valid email"),
     password: z.string().min(1, "Password is required"),
