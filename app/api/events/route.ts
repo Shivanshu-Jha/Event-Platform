@@ -1,10 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidateTag } from "next/cache";
 import crypto from "crypto";
 import { connectDB } from "@/lib/db";
 import Event from "@/models/Events";
 import { getSessionOrganization } from "@/lib/auth";
 import { createEventSchema } from "@/lib/validators";
 import { generateUniqueEventSlug } from "@/lib/slug";
+import { publicEventCacheTag } from "@/lib/public-event-cache";
 
 export async function GET() {
     try {
@@ -123,6 +125,8 @@ export async function POST(req: NextRequest) {
                 },
             ],
         });
+
+        revalidateTag(publicEventCacheTag(slug), { expire: 0 });
 
         return NextResponse.json(
             {

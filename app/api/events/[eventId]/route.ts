@@ -1,10 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidateTag } from "next/cache";
 import mongoose from "mongoose";
 import { connectDB } from "@/lib/db";
 import Event from "@/models/Events";
 import Registration from "@/models/Registration";
 import { getSessionOrganization, isEventOwner } from "@/lib/auth";
 import { updateEventConfigSchema } from "@/lib/validators";
+import { publicEventCacheTag } from "@/lib/public-event-cache";
 
 interface RouteContext {
     params: Promise<{ eventId: string }>;
@@ -134,6 +136,8 @@ export async function PATCH(req: NextRequest, context: RouteContext) {
             { new: true }
         ).lean();
 
+        revalidateTag(publicEventCacheTag(existing.slug), { expire: 0 });
+
         return NextResponse.json({
             success: true,
             message: "Event updated successfully",
@@ -172,6 +176,8 @@ export async function DELETE(_req: NextRequest, context: RouteContext) {
             Event.findByIdAndDelete(eventId),
             Registration.deleteMany({ eventId }),
         ]);
+
+        revalidateTag(publicEventCacheTag(existing.slug), { expire: 0 });
 
         return NextResponse.json({
             success: true,
