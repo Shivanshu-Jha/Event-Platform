@@ -7,6 +7,8 @@ import { getSessionOrganization, isEventOwner } from "@/lib/auth";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import EventWorkspace, { SerializedEvent } from "@/components/events/EventWorkspace";
+import { EventStatus } from "@/types";
+import ParticipantsRoster from "@/components/events/ParticipantsRoster";
 
 interface PageProps {
     params: Promise<{ eventId: string }>;
@@ -59,7 +61,7 @@ async function EventManageContent({ params }: PageProps) {
         contactPhone: event.contactPhone || "",
         bannerUrl: event.bannerUrl || "",
         logoUrl: event.logoUrl || "",
-        status: event.status,
+        status: (event.status ?? "draft") as EventStatus,
         registrationStart: toDatetimeLocal(event.registrationStart),
         registrationEnd: toDatetimeLocal(event.registrationEnd),
         maxCapacity: event.maxCapacity,
@@ -100,7 +102,13 @@ async function EventManageContent({ params }: PageProps) {
         <div className="min-h-screen bg-black text-white flex flex-col">
             <Navbar session={session} />
             <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-10">
-                <EventWorkspace initialEvent={serialized} />
+                <EventWorkspace initialEvent={serialized}>
+                    <ParticipantsRoster
+                        eventId={serialized._id}
+                        eventSlug={serialized.slug}
+                        ticketCategories={serialized.ticketCategories}
+                    />
+                </EventWorkspace>
             </main>
             <Footer />
         </div>

@@ -104,7 +104,7 @@ export interface IEvent {
     contactPhone?: string;
     bannerUrl?: string;
     logoUrl?: string;
-    status: EventStatus;
+    status?: EventStatus;
     registrationStart?: Date | string;
     registrationEnd?: Date | string;
     maxCapacity: number;
