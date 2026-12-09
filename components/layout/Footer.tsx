@@ -8,7 +8,8 @@ export default function Footer() {
                 <p className="font-semibold tracking-wider text-[#009db0]">
                     ADAPT &bull; INNOVATE &bull; DELIVER
                 </p>
-                <p className="text-white">&copy; {new Date().getFullYear()} Addon Shareware Event Platform</p>
+                <p className="text-white">&copy; {2026} Addon Shareware Event Platform</p>
+                
             </div>
         </footer>
     );
