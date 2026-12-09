@@ -9,6 +9,7 @@ export default function Footer() {
                     ADAPT &bull; INNOVATE &bull; DELIVER
                 </p>
                 <p className="text-white">&copy; {2026} Addon Shareware Event Platform</p>
+                
             </div>
         </footer>
     );
