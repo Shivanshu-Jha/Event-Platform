@@ -1,15 +1,56 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { Layout, FileText, Ticket, ArrowRight, CheckCircle2 } from "lucide-react";
 import { getSessionOrganization } from "@/lib/auth";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 
-export default async function HomePage() {
-  const session = await getSessionOrganization();
+type SessionOrganization = Awaited<ReturnType<typeof getSessionOrganization>>;
 
+async function SessionNavbar() {
+  const session = await getSessionOrganization();
+  return <Navbar session={session} />;
+}
+
+function HomePageActions({ session }: { session: SessionOrganization }) {
+  return session ? (
+    <Link
+      href="/dashboard"
+      className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 hover:bg-blue-700 px-6 py-3 text-sm font-semibold text-white shadow-sm transition"
+    >
+      Open Organization Dashboard
+      <ArrowRight className="w-4 h-4" />
+    </Link>
+  ) : (
+    <>
+      <Link
+        href="/register"
+        className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 hover:bg-blue-700 px-6 py-3 text-sm font-semibold text-white shadow-sm transition"
+      >
+        Register Your Organization
+        <ArrowRight className="w-4 h-4" />
+      </Link>
+      <Link
+        href="/login"
+        className="w-full sm:w-auto inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white hover:bg-slate-50 px-6 py-3 text-sm font-semibold text-slate-800 transition"
+      >
+        Sign In to Dashboard
+      </Link>
+    </>
+  );
+}
+
+async function SessionHomePageActions() {
+  const session = await getSessionOrganization();
+  return <HomePageActions session={session} />;
+}
+
+export default function HomePage() {
   return (
     <div className="min-h-screen bg-black/95   flex flex-col">
-      <Navbar session={session} />
+      <Suspense fallback={<Navbar session={null} />}>
+        <SessionNavbar />
+      </Suspense>
 
       <main className="flex-1">
         <section className="max-w-5xl mx-auto px-4 sm:px-6 pt-16 pb-14 text-center">
@@ -28,31 +69,9 @@ export default async function HomePage() {
           </p>
 
           <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
-            {session ? (
-              <Link
-                href="/dashboard"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 hover:bg-blue-700 px-6 py-3 text-sm font-semibold text-white shadow-sm transition"
-              >
-                Open Organization Dashboard
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-            ) : (
-              <>
-                <Link
-                  href="/register"
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 hover:bg-blue-700 px-6 py-3 text-sm font-semibold text-white shadow-sm transition"
-                >
-                  Register Your Organization
-                  <ArrowRight className="w-4 h-4" />
-                </Link>
-                <Link
-                  href="/login"
-                  className="w-full sm:w-auto inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white hover:bg-slate-50 px-6 py-3 text-sm font-semibold text-slate-800 transition"
-                >
-                  Sign In to Dashboard
-                </Link>
-              </>
-            )}
+            <Suspense fallback={<HomePageActions session={null} />}>
+              <SessionHomePageActions />
+            </Suspense>
           </div>
         </section>
 
