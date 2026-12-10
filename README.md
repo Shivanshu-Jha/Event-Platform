@@ -6,6 +6,8 @@ A full-stack, modular Event Management & Registration Platform built with **Next
 
 ## Project Overview & Tech Stack
 
+### Loom Video: [Event_Management_and_Registration_Platform](https://drive.google.com/file/d/1n1FsiUeCgQ_BBrJI2WqliKIIqo59wPEO/view?usp=sharing)
+
 ### Tech Stack & Rationale
 
 | Layer | Choice | Why This Choice |
